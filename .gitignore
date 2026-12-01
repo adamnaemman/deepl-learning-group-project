@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+*.pt
+*.pth
+*.h5
+*.keras
+data/raw/
+data/preprocessed/
+outputs/

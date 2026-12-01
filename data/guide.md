@@ -1,0 +1,1 @@
+skrip semakan data & catatan stratified split (random_state tetap; gambar mentah jangan di push).

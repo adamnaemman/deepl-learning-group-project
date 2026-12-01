@@ -1,0 +1,1 @@
+jupyter/colab notebook untuk eksperimen (pastikan boleh run dari atas ke bawah)

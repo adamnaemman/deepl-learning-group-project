@@ -1,0 +1,1 @@
+draf laporan, slides pembentangan (7 minit bentang + 3 minit QA), serta AI declaration + prompt log
