@@ -4,4 +4,4 @@ matplotlib
 scikit-learn
 pillow
 torch
-torchdivision
+torchvision
