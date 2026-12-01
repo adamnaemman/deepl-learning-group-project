@@ -7,7 +7,7 @@ Official repository for **Group A4** in **BICS 4343 Neural Network and Deep Lear
 | Matric  | Name / Alias | Focus Area | Branch | Primary Deliverable |
 |---------|--------------|------------|--------|---------------------|
 | 2418711 | Adam         | Repo Setup, Stratified Split & Framing | `main` / `feat/repo-setup` / `feat/data-split` | Repo structure, `README.md`, `.gitignore`, fixed stratified split (`seed = 42`) & TPE |
-| -       | adamidlan    | Data Audit, Preprocessing & Baseline | `exp/baseline-cnn` | 18,160-image integrity check, preprocessing, 4x train augmentation & baseline CNN |
+| -       | adamidlan    | Data Audit, Preprocessing & Baseline | `exp/baseline-mlp` | 18,160-image integrity check, preprocessing, 4x train augmentation & baseline MLP |
 | -       | ishkan       | Single-Arch & Hybrid Model | `exp/single-arch`, `exp/hybrid-model` | Single architecture, hybrid model (post-instructor check) & experiment log |
 | -       | Adil         | Tuning, Evaluation & Final Report | `feat/eval-report` | Validation-only tuning, test evaluation, error analysis, report & AI log |
 
@@ -19,7 +19,7 @@ Official repository for **Group A4** in **BICS 4343 Neural Network and Deep Lear
 ## Models & Evaluation Pipeline
 | Stage | Purpose / Problem Addressed | Data / Split Rule | Primary Metric & Output |
 |-------|-----------------------------|-------------------|-------------------------|
-| Baseline (Compact CNN) | Establish a benchmark before heavier models | Uses the locked stratified train/validation/test split (`random_state = 42`) | **Macro-Averaged F1-Score** + **Overall Accuracy** + validation log |
+| Baseline (MLP) | Establish a benchmark before heavier models | Uses the locked stratified train/validation/test split (`random_state = 42`) | **Macro-Averaged F1-Score** + **Overall Accuracy** + validation log |
 | Single-Architecture DL Model | Evaluate one full architecture (e.g., ResNet) on the same split | Trained on training split; monitored via train vs. validation curves | **Macro-Averaged F1-Score** + **Overall Accuracy** + checkpoint notes |
 | Hybrid Model | Combine two or more DL architectures (after instructor confirmation) with clear justification | Trained and tuned on the same split and validation set | Metric comparison & error analysis (*false negatives* vs. *false positives*) |
 | Test Set Evaluation & Error Analysis | Fair cross-model comparison and class/field confusion analysis | Test set opened **only once** after tuning is complete | Confusion matrix, misclassified classes, limitations & ethics notes |
