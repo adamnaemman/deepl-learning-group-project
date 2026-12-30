@@ -4,37 +4,86 @@
 
 Official repository for **Group A4** in **BICS 4343 Neural Network and Deep Learning (Semester 1, 2026/2027)** at IIUM. This project builds and compares deep learning models to classify tomato (*Solanum lycopersicum*) leaf conditions from RGB images across **10 classes** (9 foliar disease/pest conditions and 1 healthy class).
 
-| Matric  | Name / Alias | Focus Area | Branch | Primary Deliverable |
-|---------|--------------|------------|--------|---------------------|
-| 2418711 | Adam         | Repo Setup, Stratified Split & Framing | `main` / `feat/repo-setup` / `feat/data-split` | Repo structure, `README.md`, `.gitignore`, fixed stratified split (`seed = 42`) & TPE |
-| -       | adamidlan    | Data Audit, Preprocessing & Baseline | `exp/baseline-mlp` | 18,160-image integrity check, preprocessing, 4x train augmentation & baseline MLP |
-| -       | ishkan       | Single-Arch & Hybrid Model | `exp/single-arch`, `exp/hybrid-model` | Single architecture, hybrid model (post-instructor check) & experiment log |
-| -       | Adil         | Tuning, Evaluation & Final Report | `feat/eval-report` | Validation-only tuning, test evaluation, error analysis, report & AI log |
+| Matric  | Name (GitHub) | Focus Area | Branch | Primary Deliverable |
+|---------|---------------|------------|--------|---------------------|
+| 2418711 | Ahmad Adam Hakimi bin Naeman (`adamnaemman`) | Repo setup, data audit & split, augmentation | `main` / `feat/data-split` | Repo structure, README, requirements, locked 70/15/15 split (seed 42), deterministic 4× augmentation (notebooks 01–02) |
+| 2415935 | Adam Idlan bin Azmir (`adamidlan`) | Baseline Compact CNN | `exp/baseline-cnn-v2` | Baseline from scratch (423,562 params): architecture, training/validation loop, LR schedule, checkpointing, curves (notebook 03) |
+| 2411925 | Muhammad Adam Iskandar bin Sidi (`sukisuou`) | Single architecture & hybrid model | `exp/single-arch`, `exp/hybrid-model` | ResNet-18 (notebook 04), Hybrid CNN–Transformer (notebook 05), shared dataset/dataloader module (`dataset_load.py`) |
+| 2418733 | Muhammad Adil bin Sharolnizam (`adilshrlnzm`) | Evaluation & error analysis | `feat/eval-report` | Notebook 06: standardised evaluation of all three checkpoints, comparison CSVs, confusion matrices, misclassified examples, one-time test evaluation (PR #7) |
 
 ## Dataset & Stratified Split (`70/15/15`)
 - **Dataset Source:** Tomato leaf subset from [PlantVillage](https://www.kaggle.com/datasets/mohitsingh1804/plantvillage) (**18,160** verified `256 x 256` RGB images across **10 classes**; raw image files under `data/PlantVillage/` are ignored locally via `.gitignore`).
 - **Locked Split (`random_state = 42`):** Pooled and split `70/15/15` via `notebooks/01_data_audit_and_split.ipynb` into `data/splits/train.csv` (**12,712**), `data/splits/val.csv` (**2,724**), and `data/splits/test.csv` (**2,724**), with metadata in `data/splits/split_manifest.json`.
-- **Fair Evaluation & Augmentation Rule:** All models share the exact same split (`random_state = 42`). Data augmentation (up to 4x on training samples) and hyperparameter tuning use training/validation splits only; the test set is evaluated **once** at the end.
+- **Fair Evaluation & Augmentation Rule:** All models share the exact same split (`random_state = 42`). Data augmentation (4x on training samples) and per-model checkpoint selection use training/validation splits only; the test set is evaluated **once** at the end.
 
 ## Models & Evaluation Pipeline
 | Stage | Purpose / Problem Addressed | Data / Split Rule | Primary Metric & Output |
 |-------|-----------------------------|-------------------|-------------------------|
-| Baseline (MLP) | Establish a benchmark before heavier models | Uses the locked stratified train/validation/test split (`random_state = 42`) | **Macro-Averaged F1-Score** + **Overall Accuracy** + validation log |
-| Single-Architecture DL Model | Evaluate one full architecture (e.g., ResNet) on the same split | Trained on training split; monitored via train vs. validation curves | **Macro-Averaged F1-Score** + **Overall Accuracy** + checkpoint notes |
-| Hybrid Model | Combine two or more DL architectures (after instructor confirmation) with clear justification | Trained and tuned on the same split and validation set | Metric comparison & error analysis (*false negatives* vs. *false positives*) |
-| Test Set Evaluation & Error Analysis | Fair cross-model comparison and class/field confusion analysis | Test set opened **only once** after tuning is complete | Confusion matrix, misclassified classes, limitations & ethics notes |
+| Baseline Compact CNN (from scratch, 423,562 params) | Establish a benchmark before heavier models | Locked stratified split (`random_state = 42`); best checkpoint on val Macro F1 | **Macro-Averaged F1-Score** + **Overall Accuracy** + validation log |
+| Single-Architecture DL Model (ResNet-18, 11,181,642 params, ImageNet pretrained) | Evaluate one full architecture on the same split | Trained on training split; monitored via train vs. validation curves | **Macro-Averaged F1-Score** + **Overall Accuracy** + checkpoint notes |
+| Hybrid Model (CNN–Transformer, 671,018 params, from scratch) | Combine CNN local features with self-attention on the same split | Trained and selected on the same split and validation set | Metric comparison & error analysis (*false negatives* vs. *false positives*) |
+| Evaluation & Error Analysis (notebook 06) | Fair cross-model comparison and class/field confusion analysis | Validation for comparison; test set opened **once** after all models are frozen | Confusion matrix, misclassified examples, limitations & ethics notes |
 
-## Quick Setup
-```bash
-git clone [https://github.com/adamnaemman/deepl-learning-group-project.git](https://github.com/adamnaemman/deepl-learning-group-project.git)
-cd deepl-learning-group-project
-pip install -r requirements.txt
+## How to run
 
+1. `pip install -r requirements.txt`
+2. Letak dataset di `data/PlantVillage/<class>/<image>` (18,160 imej, 10 kelas) — tidak di-commit.
+3. Letak checkpoint models di `models/`: `baseline_compact_cnn_best.pt`, `best_resnet18.pth`, `best_hybrid.pth`.
+4. Jalankan notebook ikut urutan, buka folder `notebooks/` dalam Jupyter:
+   `01_data_audit_and_split` → `02_train_augmentation` → `03_baseline_cnn` → `04_single_arch_resnet` → `05_hybrid_model` → `06_evaluation_and_error_analysis`.
+   (04 dan 05 mengimport `dataset_load` dari cwd, jadi cwd mesti `notebooks/`.)
+5. `06` mencari checkpoint dalam `models/` dahulu, kemudian `notebooks/`. Ia menilai val secara lalai (`RUN_FINAL_TEST = False`).
+6. Test split dinilai SEKALI: set `RUN_FINAL_TEST = True`, run sekali, kemudian biar semula `False`.
+
+Tested environment: Python 3.11, torch 2.7.0+cu128, torchvision, NVIDIA RTX 4050 (6 GB). CPU-only works for evaluation (use `num_workers=0`, `batch_size=64`).
+
+## Checkpoints
+
+Checkpoints are **not** committed (`.gitignore` covers `*.pt` / `*.pth`). They are written by the training notebooks and read by notebook 06:
+
+| Model | File | Written by | Expected sha256 |
+|---|---|---|---|
+| Baseline Compact CNN | `models/baseline_compact_cnn_best.pt` | notebook 03 (`repo_root/models/`) | `412a56c5…7baa6a` |
+| ResNet-18 | `best_resnet18.pth` — notebook 04 writes to `notebooks/`, place in `models/` | notebook 04 | `f7c1456c…84e2ad1` |
+| Hybrid CNN-Transformer | `best_hybrid.pth` — notebook 05 writes to `notebooks/`, place in `models/` | notebook 05 | `fdd28392…346e181` |
+
+Notebook 06 looks in `models/` first, then `notebooks/`, and stops with a clear `FileNotFoundError` if a checkpoint is missing.
+
+## Results (validation, 2,724 images — best checkpoint per model)
+
+| Model | Init | Params | Val Macro-F1 | Val Accuracy | Errors | Worst class (F1) |
+|---|---|---|---|---|---|---|
+| Baseline Compact CNN | from scratch | 423,562 | 0.9801 | 0.9860 | 38 | Tomato_mosaic_virus (0.9558) |
+| ResNet-18 | ImageNet pretrained | 11,181,642 | 0.9971 | 0.9982 | 5 | Tomato_mosaic_virus (0.9912) |
+| Hybrid CNN-Transformer | from scratch | 671,018 | 0.9912 | 0.9923 | 21 | Spider_mites Two-spotted_spider_mite (0.9820) |
+
+Source: `reports/model_comparison_val.csv` (written by notebook 06).
+
+Test-set results: [to be filled after the one-time test run — `reports/model_comparison_test.csv`].
+
+## Limitations
+- ResNet-18 uses ImageNet-pretrained weights; baseline and hybrid are trained from scratch.
+- Single run per arm (seed 42) — no variance estimate.
+- 7 duplicate-content image pairs exist across splits (4 train↔test, 3 train↔val; ~0.26%).
+- Augmentation is deterministic per sample index (3 fixed variants per image every epoch).
+- Best checkpoint selected on validation (Macro F1 for baseline; accuracy for ResNet-18 and hybrid).
+- Split CSV file paths use Windows backslashes; on Linux/Colab normalise `\` to `/`.
+- Notebook 04/05 must be run with cwd = `notebooks/`.
+- Notebook 04's final cell is labelled "Testing" but evaluates the validation split.
+
+## Repository structure
+```
 deepl-learning-group-project/
-├── data/       # Split manifests (`train.csv`, `val.csv`, `test.csv`, `split_manifest.json`); raw images ignored
-├── src/        # Reusable Python modules (preprocessing, models, training, evaluation)
-├── notebooks/  # Runnable Jupyter/Colab notebooks (`01_data_audit_and_split.ipynb`, experiments)
-├── reports/    # Report draft (max 10 pages + appendix), slides & AI declaration/log
+├── data/
+│   ├── splits/          # train.csv, val.csv, test.csv, split_manifest.json (locked, seed 42)
+│   └── PlantVillage/    # raw images (ignored by git; not committed)
+├── models/              # local checkpoints (ignored by git; not committed)
+├── notebooks/           # 01_data_audit_and_split … 06_evaluation_and_error_analysis,
+│                        # dataset_load.py (shared Dataset/DataLoader),
+│                        # models.py (architectures used by notebook 06)
+├── reports/             # validation/test prediction CSVs, model_comparison_*.csv,
+│                        # figures/, run_metadata.json
+├── src/                 # placeholder only (guide.md); reusable modules live in notebooks/
 ├── README.md
 └── requirements.txt
-
+```
