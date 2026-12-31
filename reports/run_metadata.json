@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31T11:12:44",
+  "seed": 42,
+  "batch_size": 64,
+  "device": "cuda",
+  "torch": "2.11.0+cu128",
+  "split_rows": {
+    "val": 2724,
+    "test": 2724
+  },
+  "checkpoints": {
+    "Baseline Compact CNN": {
+      "file": "models\\baseline_compact_cnn_best.pt",
+      "sha256": "b5cb3ddaa7d9d8c521c391c638a6dedfa88a21cd807c826b2b1730a2b1a7ed50"
+    },
+    "ResNet-18": {
+      "file": "models\\best_resnet18.pth",
+      "sha256": "f7c1456c94abaae283cbe78996395910801f6345048be12b99c7e9a6a84e2ad1"
+    },
+    "Hybrid CNN-Transformer": {
+      "file": "models\\best_hybrid.pth",
+      "sha256": "fdd2839211ab152a6a4c59b3df68d5ce93e0c2f6b95d0323c5553230b346e181"
+    }
+  }
+}
