@@ -1,0 +1,4 @@
+Model,Init,Params,Macro F1,Accuracy,Errors,Worst class F1,Worst class
+Baseline Compact CNN,from scratch,423562,0.9824,0.9864,37,0.9655,Tomato___Tomato_mosaic_virus
+ResNet-18,ImageNet pretrained,11181642,0.9981,0.9985,4,0.9933,Tomato___Early_blight
+Hybrid CNN-Transformer,from scratch,671018,0.9902,0.9905,26,0.9701,Tomato___Early_blight

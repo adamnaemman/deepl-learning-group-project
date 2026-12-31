@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-31T12:07:40",
+  "models": [
+    "Baseline Compact CNN",
+    "ResNet-18",
+    "Hybrid CNN-Transformer"
+  ]
+}
