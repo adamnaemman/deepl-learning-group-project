@@ -80,7 +80,7 @@ pip install -r requirements.txt -r app/requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-The UI is a "tomato field log" theme (cream/kraft paper, Instrument Serif + Inter + Space Mono, tomato-rust accent) styled by `app/theme.py` and `.streamlit/config.toml`. Pick one of the three models from the clickable kraft cards (empty state) or the tab row (result state), upload a leaf photo or tick "Random validation leaf", and read the predicted condition with confidence, a top-5 differential and the checkpoint provenance (path + SHA-256). Checkpoints are read from `models/` (same lookup as notebook 06).
+The UI is a "tomato field log" theme (Instrument Serif + Inter + Space Mono) now on a v3 palette — white paper `#FFFAF9`, soft pink, red accent `#C7243A` — with abstract pink blobs, a sun disc and a three-layer mountain-ridge background (CSS-only, in `app/theme.py`). It is responsive down to phone width (≤700px), and `.streamlit/config.toml` holds the matching theme tokens. Pick one of the three models from the clickable model cards (empty state) or the tab row (result state), upload a leaf photo or tick "Random validation leaf", and read the predicted condition with confidence, a top-5 differential and the checkpoint provenance (path + SHA-256). Checkpoints are read from `models/` (same lookup as notebook 06).
 
 ## Repository structure
 ```
