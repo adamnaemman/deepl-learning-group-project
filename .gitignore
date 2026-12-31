@@ -10,3 +10,6 @@ data/raw/
 data/preprocessed/
 outputs/
 data/PlantVillage
+!models/baseline_compact_cnn_best.pt
+!models/best_resnet18.pth
+!models/best_hybrid.pth
