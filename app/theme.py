@@ -1,0 +1,319 @@
+# -*- coding: utf-8 -*-
+"""Theme + HTML builders for the optional Streamlit demo (Tomato field log).
+
+Pure Python: no `streamlit` import here, so the builders can be unit-tested.
+Copy is English (design doc §10.1); palette matches the FigCraft v2 mock
+(streamlit-ui-redesign-v2-field.figcraft).
+"""
+from __future__ import annotations
+
+import datetime
+import html as _html
+
+PALETTE = {
+    "paper": "#F5EDDA",
+    "paper2": "#EADFC4",
+    "kraft": "#E7D9B9",
+    "card": "#FBF6E8",
+    "ink": "#20301F",
+    "muted": "#6B6350",
+    "rule": "#D3C3A0",
+    "krule": "#C4B085",
+    "tomato": "#C63C22",
+    "tomato_soft": "#F2D6C7",
+    "leaf": "#2C5A36",
+    "sun": "#E3A22E",
+    "soil": "#7A5233",
+}
+
+# Display names per raw dataset class (short title + italic sub-line).
+SHORT_NAMES = {
+    "Tomato___Bacterial_spot": ("Bacterial spot", "Tomato bacterial spot"),
+    "Tomato___Early_blight": ("Early blight", "Tomato early blight"),
+    "Tomato___Late_blight": ("Late blight", "Tomato late blight"),
+    "Tomato___Leaf_Mold": ("Leaf mold", "Tomato leaf mold"),
+    "Tomato___Septoria_leaf_spot": ("Septoria leaf spot", "Tomato septoria leaf spot"),
+    "Tomato___Spider_mites Two-spotted_spider_mite": ("Spider mites", "Two-spotted spider mite"),
+    "Tomato___Target_Spot": ("Target spot", "Tomato target spot"),
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": ("Yellow leaf curl virus", "Tomato yellow leaf curl virus"),
+    "Tomato___Tomato_mosaic_virus": ("Mosaic virus", "Tomato mosaic virus"),
+    "Tomato___healthy": ("Healthy", "Healthy leaf"),
+}
+
+TAB_SHORT = {
+    "Baseline Compact CNN": "Baseline CNN",
+    "ResNet-18": "ResNet-18",
+    "Hybrid CNN-Transformer": "Hybrid CNN–Transformer",
+}
+
+CSS = f"""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap');
+
+:root {{
+  --tfl-paper:{PALETTE['paper']}; --tfl-paper2:{PALETTE['paper2']}; --tfl-kraft:{PALETTE['kraft']};
+  --tfl-card:{PALETTE['card']}; --tfl-ink:{PALETTE['ink']}; --tfl-muted:{PALETTE['muted']};
+  --tfl-rule:{PALETTE['rule']}; --tfl-krule:{PALETTE['krule']}; --tfl-tomato:{PALETTE['tomato']};
+  --tfl-leaf:{PALETTE['leaf']}; --tfl-sun:{PALETTE['sun']}; --tfl-soil:{PALETTE['soil']};
+}}
+
+/* ---- Streamlit chrome ---- */
+.stApp {{ background: var(--tfl-paper); color: var(--tfl-ink); }}
+.block-container {{ padding-top: 1.1rem; padding-bottom: 1.2rem; max-width: 1440px; }}
+header[data-testid="stHeader"] {{ background: transparent; }}
+#MainMenu {{ visibility: hidden; }}
+[data-testid="stToolbar"] {{ display: none; }}
+[data-testid="stDecoration"] {{ display: none; }}
+[data-testid="stSidebar"] {{ display: none; }}
+footer {{ visibility: hidden; }}
+.stMarkdown, .stMarkdown p {{ margin-bottom: 0 !important; }}
+[data-testid="stVerticalBlock"] {{ gap: 0.4rem; }}
+
+/* ---- custom blocks ---- */
+.tfl-head {{ display: flex; align-items: center; justify-content: space-between;
+  height: 84px; border-bottom: 1px solid var(--tfl-rule); margin-bottom: 6px; }}
+.tfl-brand {{ display: flex; align-items: center; gap: 12px; }}
+.tfl-sun {{ width: 22px; height: 22px; border-radius: 50%; background: var(--tfl-sun); display: inline-block; }}
+.tfl-name {{ font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; line-height: 1; color: var(--tfl-ink); }}
+.tfl-kick {{ font-family: 'Space Mono', Consolas, monospace; font-size: 11px; letter-spacing: 1.8px;
+  text-transform: uppercase; color: var(--tfl-muted); }}
+.tfl-meta {{ display: flex; align-items: center; gap: 20px; font-family: 'Space Mono', Consolas, monospace;
+  font-size: 11px; letter-spacing: 1.4px; color: var(--tfl-muted); text-transform: uppercase; }}
+.tfl-chip {{ border: 1px solid var(--tfl-krule); padding: 6px 10px 5px; color: var(--tfl-ink); }}
+.tfl-spec {{ margin-top: 10px; margin-bottom: 12px; background: var(--tfl-kraft); border: 1px solid var(--tfl-krule); padding: 14px 14px 12px; }}
+.tfl-spec img {{ width: 100%; display: block; aspect-ratio: 1/1; object-fit: cover; }}
+.tfl-cap {{ display: flex; justify-content: space-between; font-family: 'Space Mono', Consolas, monospace;
+  font-size: 10.5px; color: var(--tfl-soil); padding-top: 10px; letter-spacing: 0.4px; }}
+.tfl-tagline {{ display: flex; justify-content: space-between; border-top: 1px solid var(--tfl-krule); margin-top: 8px;
+  padding-top: 8px; font-family: 'Space Mono', Consolas, monospace; font-size: 10px; letter-spacing: 1px;
+  color: var(--tfl-soil); text-transform: uppercase; }}
+.tfl-provblock {{ margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--tfl-rule);
+  display: flex; flex-direction: column; gap: 6px; }}
+.tfl-pr {{ display: flex; gap: 12px; align-items: baseline; }}
+.tfl-pk {{ width: 84px; font-family: 'Space Mono', Consolas, monospace; font-size: 10px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--tfl-muted); }}
+.tfl-pv {{ font-family: 'Space Mono', Consolas, monospace; font-size: 10.5px; color: var(--tfl-ink); letter-spacing: 0.3px;
+  word-break: break-all; }}
+.tfl-diag {{ display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; }}
+.tfl-h1 {{ font-family: 'Instrument Serif', Georgia, serif; font-size: 72px; font-weight: 400; line-height: 0.95;
+  letter-spacing: -0.5px; color: var(--tfl-ink); margin-top: 10px; }}
+.tfl-sub {{ font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px;
+  color: var(--tfl-muted); padding-top: 6px; }}
+.tfl-conf {{ text-align: right; }}
+.tfl-lbl {{ font-family: 'Space Mono', Consolas, monospace; font-size: 10.5px; letter-spacing: 1.4px;
+  color: var(--tfl-muted); text-transform: uppercase; padding-bottom: 6px; }}
+.tfl-num {{ font-family: 'Instrument Serif', Georgia, serif; font-size: 60px; line-height: 1; color: var(--tfl-tomato); }}
+.tfl-bar {{ height: 10px; background: var(--tfl-paper2); margin-top: 18px; position: relative; }}
+.tfl-bar i {{ position: absolute; left: 0; top: 0; height: 10px; background: var(--tfl-tomato); display: block; }}
+.tfl-barnote {{ font-family: 'Space Mono', Consolas, monospace; font-size: 10.5px; color: var(--tfl-muted);
+  padding-top: 8px; letter-spacing: 0.4px; }}
+.tfl-diff {{ margin-top: 18px; border-top: 1px solid var(--tfl-rule); padding-top: 14px; }}
+.tfl-row {{ display: flex; align-items: center; gap: 14px; height: 44px; border-bottom: 1px solid var(--tfl-rule); }}
+.tfl-rk {{ width: 22px; font-family: 'Space Mono', Consolas, monospace; font-size: 11px; color: var(--tfl-muted); }}
+.tfl-nm {{ width: 290px; font-size: 15px; color: var(--tfl-ink); }}
+.tfl-rb {{ flex: 1; height: 6px; background: var(--tfl-paper2); position: relative; }}
+.tfl-rb i {{ position: absolute; left: 0; top: 0; height: 6px; background: var(--tfl-leaf); display: block; }}
+.tfl-row.top .tfl-nm {{ font-weight: 600; }}
+.tfl-row.top .tfl-rb i {{ background: var(--tfl-tomato); }}
+.tfl-pc {{ width: 72px; text-align: right; font-family: 'Space Mono', Consolas, monospace; font-size: 11.5px;
+  color: var(--tfl-ink); }}
+.tfl-row.top .tfl-pc {{ color: var(--tfl-tomato); font-weight: 700; }}
+.tfl-strip {{ margin-top: 16px; display: flex; gap: 24px; font-family: 'Space Mono', Consolas, monospace;
+  font-size: 10.5px; letter-spacing: 0.4px; color: var(--tfl-muted); text-transform: uppercase; }}
+.tfl-foot {{ margin-top: 18px; border-top: 2px dashed var(--tfl-krule); padding-top: 12px; display: flex;
+  justify-content: space-between; align-items: center; font-family: 'Space Mono', Consolas, monospace;
+  font-size: 10.5px; letter-spacing: 0.4px; color: var(--tfl-muted); }}
+.tfl-berries {{ display: flex; gap: 6px; align-items: center; }}
+.tfl-berry {{ width: 8px; height: 8px; border-radius: 50%; background: var(--tfl-tomato); display: inline-block; }}
+
+/* hero / empty */
+.tfl-hero {{ padding-top: 30px; padding-bottom: 18px; max-width: 940px; }}
+.tfl-hero-h1 {{ font-family: 'Instrument Serif', Georgia, serif; font-size: 82px; font-weight: 400; line-height: 0.95;
+  letter-spacing: -0.6px; color: var(--tfl-ink); margin-top: 12px; }}
+.tfl-hero-p {{ margin-top: 16px; font-size: 16px; color: var(--tfl-muted); max-width: 640px; line-height: 1.5; }}
+
+/* ---- native widgets restyle ---- */
+/* model tabs (container key="tabs") */
+.st-key-tabs .stButton button {{
+  background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0;
+  padding: 6px 4px 10px; min-height: 0; color: var(--tfl-muted); font-weight: 600; font-size: 14px;
+  font-family: Inter, 'Segoe UI', sans-serif; justify-content: flex-start; box-shadow: none;
+}}
+.st-key-tabs .stButton button p {{ font-size: 14px; font-weight: 600; color: inherit; }}
+.st-key-tabs .stButton button:hover {{ color: var(--tfl-ink); border-bottom-color: var(--tfl-krule); }}
+.st-key-tabs .stButton button[kind="primary"] {{
+  border-bottom: 2px solid var(--tfl-tomato); color: var(--tfl-ink); background: transparent;
+}}
+.st-key-tabs .stButton button[kind="primary"] p {{ color: var(--tfl-ink); }}
+
+/* uploader (container key="uploader") */
+.st-key-dropzone [data-testid="stFileUploaderDropzone"] {{
+  background: var(--tfl-kraft); border: 2px dashed var(--tfl-krule); border-radius: 0; padding: 18px 16px;
+}}
+.st-key-dropzone [data-testid="stFileUploaderDropzone"] span,
+.st-key-dropzone [data-testid="stFileUploaderDropzone"] small {{ color: var(--tfl-soil) !important; }}
+.st-key-dropzone [data-testid="stFileUploaderDropzone"] button {{ border-radius: 0; border: 1px solid var(--tfl-ink);
+  background: transparent; color: var(--tfl-ink); font-family: 'Space Mono', monospace; font-size: 11px; }}
+
+/* checkbox */
+[data-testid="stCheckbox"] label span {{ font-size: 13px; color: var(--tfl-muted); }}
+[data-testid="stCheckbox"] [data-baseweb="checkbox"] div[aria-checked="true"] {{ background: var(--tfl-leaf) !important; }}
+
+/* model cards (container key="cards") — clickable buttons styled as kraft cards */
+.st-key-cards .stButton button {{
+  background: var(--tfl-kraft); border: 1px solid var(--tfl-krule); border-radius: 0; min-height: 152px;
+  width: 100%; padding: 16px 18px; text-align: left; align-items: flex-start; white-space: normal;
+  box-shadow: none; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
+}}
+.st-key-cards .stButton button:hover {{ border-color: var(--tfl-soil); }}
+.st-key-cards .stButton button[kind="primary"] {{ border: 2px solid var(--tfl-tomato); background: var(--tfl-kraft); }}
+.st-key-cards .stButton button p {{ text-align: left; color: var(--tfl-soil);
+  font-family: 'Space Mono', Consolas, monospace; font-size: 10px; letter-spacing: 0.5px; line-height: 1.5; }}
+.st-key-cards .stButton button p:nth-of-type(1) {{ color: var(--tfl-ink); font-family: Inter, sans-serif;
+  font-size: 15px; font-weight: 600; letter-spacing: 0; }}
+.st-key-cards .stButton button p:nth-of-type(2) {{ color: var(--tfl-ink); font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 42px; line-height: 1.1; letter-spacing: 0; }}
+.st-key-cards .stButton button[kind="primary"] p:nth-of-type(2) {{ color: var(--tfl-tomato); }}
+
+/* small action button (container key="actions") */
+.st-key-actions .stButton button {{ border: 1px solid var(--tfl-ink); border-radius: 0; background: transparent;
+  color: var(--tfl-ink); font-family: 'Space Mono', Consolas, monospace; font-size: 10.5px; letter-spacing: 1.2px;
+  text-transform: uppercase; padding: 9px 14px; min-height: 0; }}
+.st-key-actions .stButton button p {{ font-family: inherit; font-size: 10.5px; letter-spacing: 1.2px; }}
+.st-key-actions .stButton button:hover {{ background: var(--tfl-paper2); border-color: var(--tfl-ink); }}
+
+@media (max-width: 900px) {{
+  .tfl-h1 {{ font-size: 52px; }}
+  .tfl-hero-h1 {{ font-size: 54px; }}
+  .tfl-name {{ font-size: 24px; }}
+}}
+</style>
+"""
+
+
+def today_label() -> str:
+    return datetime.date.today().strftime("%d %b %Y").upper()
+
+
+def kicker(text: str) -> str:
+    return f'<div class="tfl-kick">{_html.escape(text)}</div>'
+
+
+def header_html(plot_chip: str = "PLOT 04", val_n: int = 2724, date_label: str | None = None) -> str:
+    date_label = date_label or today_label()
+    return (
+        '<div class="tfl-head">'
+        '<div class="tfl-brand"><span class="tfl-sun"></span>'
+        '<span class="tfl-name">Tomato field log</span>'
+        '<span class="tfl-kick">GROUP A4 · BICS 4343</span></div>'
+        '<div class="tfl-meta">'
+        f'<span class="tfl-chip">{_html.escape(plot_chip)}</span>'
+        f'<span>VAL {val_n:,}</span>'
+        f'<span>{_html.escape(date_label)}</span>'
+        '</div></div>'
+    )
+
+
+def specimen_html(img_uri: str, tagline: str, caption_left: str = "Solanum lycopersicum",
+                  caption_right: str = "256 × 256 RGB") -> str:
+    return (
+        f'<div class="tfl-spec"><img src="{img_uri}" alt="tomato leaf">'
+        f'<div class="tfl-cap"><span>{_html.escape(caption_left)}</span><span>{_html.escape(caption_right)}</span></div>'
+        f'<div class="tfl-tagline"><span>{_html.escape(tagline)}</span></div></div>'
+    )
+
+
+def prov_html(rows: list[tuple[str, str]]) -> str:
+    items = "".join(
+        f'<div class="tfl-pr"><span class="tfl-pk">{_html.escape(k)}</span>'
+        f'<span class="tfl-pv">{_html.escape(v)}</span></div>'
+        for k, v in rows
+    )
+    return f'<div class="tfl-provblock">{items}</div>'
+
+
+def diagnosis_html(short_name: str, sub_name: str, conf_pct: float) -> str:
+    return (
+        '<div class="tfl-diag"><div>'
+        f'{kicker("FIELD DIAGNOSIS")}'
+        f'<div class="tfl-h1">{_html.escape(short_name)}</div>'
+        f'<div class="tfl-sub">{_html.escape(sub_name)}</div>'
+        '</div><div class="tfl-conf">'
+        '<div class="tfl-lbl">MODEL CONFIDENCE</div>'
+        f'<div class="tfl-num">{conf_pct:.1f}%</div>'
+        '</div></div>'
+    )
+
+
+def bar_html(pct: float, note: str = "Softmax over 10 classes · notebook 06 checkpoint · seed 42") -> str:
+    pct = max(0.0, min(100.0, float(pct)))
+    return (
+        f'<div class="tfl-bar"><i style="width:{pct:.2f}%"></i></div>'
+        f'<div class="tfl-barnote">{_html.escape(note)}</div>'
+    )
+
+
+def diff_html(rows: list[tuple[str, float]]) -> str:
+    """rows: [(label, pct)] already sorted, top first. Bars are relative to the top value."""
+    rows = rows[:5]
+    top = rows[0][1] if rows else 0.0
+    out = [f'<div class="tfl-diff">{kicker("DIFFERENTIAL — TOP FIVE")}']
+    for i, (name, pct) in enumerate(rows):
+        rel = (pct / top * 100) if top > 0 else 0
+        rel = max(1.0, min(100.0, rel))
+        cls = "tfl-row top" if i == 0 else "tfl-row"
+        out.append(
+            f'<div class="{cls}"><span class="tfl-rk">{i + 1:02d}</span>'
+            f'<span class="tfl-nm">{_html.escape(name)}</span>'
+            f'<span class="tfl-rb"><i style="width:{rel:.1f}%"></i></span>'
+            f'<span class="tfl-pc">{pct:.2f}%</span></div>'
+        )
+    out.append("</div>")
+    return "".join(out)
+
+
+def strip_html(items: list[str]) -> str:
+    spans = "".join(f"<span>{_html.escape(x)}</span>" for x in items)
+    return f'<div class="tfl-strip">{spans}</div>'
+
+
+def footer_html(left: str = "Field demo — inference on saved checkpoints",
+                right: str = "Numbers from reports/model_comparison_val.csv") -> str:
+    return (
+        f'<div class="tfl-foot"><span>{_html.escape(left)}</span>'
+        '<span class="tfl-berries"><i class="tfl-berry"></i><i class="tfl-berry"></i>'
+        '<i class="tfl-berry"></i></span>'
+        f'<span>{_html.escape(right)}</span></div>'
+    )
+
+
+def empty_hero_html() -> str:
+    return (
+        '<div class="tfl-hero">'
+        f'{kicker("TOMATO FIELD · PLOT 04 · FIELD NOTES")}'
+        '<div class="tfl-hero-h1">Bring a leaf in<br>from the field.</div>'
+        '<div class="tfl-hero-p">JPG or PNG. The selected model returns the most likely condition '
+        'and a five-class differential.</div>'
+        '</div>'
+    )
+
+
+def diff_label(raw_class: str) -> str:
+    """Display name for a differential row, e.g. 'Spider mites — two-spotted'."""
+    short, sub = SHORT_NAMES.get(raw_class, (raw_class.replace("Tomato___", "").replace("_", " "), ""))
+    if raw_class.startswith("Tomato___Spider_mites"):
+        return "Spider mites — two-spotted"
+    return short
+
+
+def card_label(model_name: str, val_f1: float | None, val_acc: float | None,
+               params: int, init: str, selected: bool) -> str:
+    """Markdown label for a clickable model card button (st.button supports markdown)."""
+    title = TAB_SHORT.get(model_name, model_name)
+    f1 = f"{val_f1:.4f}" if val_f1 is not None else "—"
+    meta = f"VAL MACRO-F1 · ACC {val_acc:.4f}" if val_acc is not None else "VAL MACRO-F1"
+    body = f"{params:,} PARAMS · {init.upper()}"
+    lines = [f"**{title}**", f1, meta, body]
+    if selected:
+        lines.append("SELECTED")
+    return "\n\n".join(lines)

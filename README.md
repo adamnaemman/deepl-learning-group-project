@@ -80,7 +80,7 @@ pip install -r requirements.txt -r app/requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-Upload a tomato leaf image (or use a random validation image), pick one of the three models, and see the predicted class with confidence. Checkpoints are read from `models/` (same lookup as notebook 06).
+The UI is a "tomato field log" theme (cream/kraft paper, Instrument Serif + Inter + Space Mono, tomato-rust accent) styled by `app/theme.py` and `.streamlit/config.toml`. Pick one of the three models from the clickable kraft cards (empty state) or the tab row (result state), upload a leaf photo or tick "Random validation leaf", and read the predicted condition with confidence, a top-5 differential and the checkpoint provenance (path + SHA-256). Checkpoints are read from `models/` (same lookup as notebook 06).
 
 ## Repository structure
 ```
@@ -89,7 +89,8 @@ deepl-learning-group-project/
 │   ├── splits/          # train.csv, val.csv, test.csv, split_manifest.json (locked, seed 42)
 │   └── PlantVillage/    # raw images (ignored by git; not committed)
 ├── models/              # local checkpoints (ignored by git; not committed)
-├── app/                 # optional Streamlit demo (inference only)
+├── app/                 # optional Streamlit demo (inference only) — theme.py + streamlit_app.py
+├── .streamlit/          # config.toml theme tokens for the optional demo
 ├── notebooks/           # 01_data_audit_and_split … 06_evaluation_and_error_analysis,
 │                        # dataset_load.py (shared Dataset/DataLoader),
 │                        # models.py (architectures used by notebook 06)

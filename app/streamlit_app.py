@@ -1,97 +1,212 @@
-"""Optional Streamlit demo — tomato leaf classifier using the three checkpoints.
+"""Optional Streamlit demo — Tomato field log (inference only).
 
 Run from the repo root:
     streamlit run app/streamlit_app.py
 
-This is a demo only. The reported numbers come from notebooks/06_evaluation_and_error_analysis.ipynb.
+UI: "tomato field log" look (see streamlit-ui-redesign-v2-field.figcraft).
+Reported numbers (val macro-F1 / accuracy) are read from reports/model_comparison_val.csv;
+all model predictions come from app/inference.py and the checkpoints in models/.
 """
+import base64
+import hashlib
+import io
+import random
+import sys
 from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 from PIL import Image
 
-import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import inference as inf
-
-st.set_page_config(page_title="Tomato Leaf Classifier — Group A4", page_icon="🍅", layout="wide")
+import inference as inf  # noqa: E402
+import theme  # noqa: E402
 
 REPO_ROOT = inf.REPO_ROOT
 VAL_CSV = REPO_ROOT / "data" / "splits" / "val.csv"
-VAL_PRED = {v["slug"]: REPO_ROOT / "reports" / f"val_predictions_{v['slug']}.csv" for v in inf.MODEL_SPECS.values()}
+CMP_CSV = REPO_ROOT / "reports" / "model_comparison_val.csv"
+MODELS = list(inf.MODEL_SPECS)
+DEFAULT_MODEL = "Hybrid CNN-Transformer"
+
+st.set_page_config(page_title="Tomato field log — Group A4", layout="wide")
 
 
-@st.cache_resource(show_spinner="Loading model...")
+# ---------------------------------------------------------------- cached data
+@st.cache_data(show_spinner=False)
+def val_metrics() -> dict:
+    """{model_name: (macro_f1, accuracy)} from reports/model_comparison_val.csv (empty if missing)."""
+    try:
+        df = pd.read_csv(CMP_CSV)
+        return {r["Model"]: (float(r["Macro F1"]), float(r["Accuracy"])) for _, r in df.iterrows()}
+    except Exception:
+        return {}
+
+
+@st.cache_data(show_spinner=False)
+def val_table():
+    try:
+        df = pd.read_csv(VAL_CSV)
+        df["label"] = df["label"].astype(str)
+        return df
+    except Exception:
+        return None
+
+
+@st.cache_resource(show_spinner="Loading checkpoint...")
 def get_model(name: str):
     return inf.load_model(name, device="cpu")
 
 
-st.title("🍅 Tomato Leaf Condition Classifier")
-st.caption("BICS 4343 · Group A4 · demo of the three trained checkpoints (inference only — no tuning).")
+# ---------------------------------------------------------------- helpers
+def image_to_data_uri(img: Image.Image, max_side: int = 512) -> str:
+    img = img.convert("RGB")
+    if max(img.size) > max_side:
+        img = img.copy()
+        img.thumbnail((max_side, max_side))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=88)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
-with st.sidebar:
-    st.header("Model")
-    model_name = st.selectbox("Choose a model", list(inf.MODEL_SPECS))
-    spec = inf.MODEL_SPECS[model_name]
-    st.write(f"Checkpoint: `{spec['file']}`")
-    st.write(f"Init: {spec['init']} · Params: {spec['params']:,}")
+
+def short_sha(path: Path) -> str:
+    h = hashlib.sha256(path.read_bytes()).hexdigest()
+    return f"{h[:8]}…{h[-7:]}"
+
+
+def ckpt_rel(name: str) -> str:
+    return str(inf.find_checkpoint(inf.MODEL_SPECS[name]["file"]).relative_to(REPO_ROOT))
+
+
+def select_model(name: str) -> None:
+    st.session_state["model"] = name
+
+
+def clear_pick() -> None:
+    for k in ("uploader", "sample_chk", "sample_idx"):
+        st.session_state.pop(k, None)
+
+
+st.session_state.setdefault("model", DEFAULT_MODEL)
+active = st.session_state["model"]
+metrics = val_metrics()
+df_val = val_table()
+
+st.markdown(theme.CSS, unsafe_allow_html=True)
+st.markdown(theme.header_html(), unsafe_allow_html=True)
+
+# Hero only when there is no image yet (uses the previous-run widget state so the
+# hero can sit above the dropzone, as in the approved mockup).
+prev_has_input = (st.session_state.get("uploader") is not None) or bool(st.session_state.get("sample_chk"))
+if not prev_has_input:
+    st.markdown(theme.empty_hero_html(), unsafe_allow_html=True)
+
+# ---------------------------------------------------------------- input row
+in_col, chk_col = st.columns([0.66, 0.34], gap="medium")
+with in_col:
+    with st.container(key="dropzone"):
+        uploaded = st.file_uploader(
+            "Upload a leaf photo", type=["jpg", "jpeg", "png"],
+            key="uploader", label_visibility="collapsed",
+        )
+with chk_col:
+    st.markdown('<div style="height:14px"></div>', unsafe_allow_html=True)
+    sample_on = st.checkbox("Random validation leaf", key="sample_chk")
+
+img = None          # PIL image to classify
+source_kind = None  # "sample" | "upload"
+sample_row_idx = None
+
+if uploaded is not None:
+    img = Image.open(uploaded)
+    source_kind = "upload"
+elif sample_on and df_val is not None and len(df_val):
+    if st.session_state.get("sample_idx") is None:
+        st.session_state["sample_idx"] = random.randrange(len(df_val))
+    sample_row_idx = int(st.session_state["sample_idx"])
+    p = REPO_ROOT / df_val["filepath"].iloc[sample_row_idx]
+    if p.exists():
+        img = Image.open(p)
+        source_kind = "sample"
+
+# ---------------------------------------------------------------- empty state cards
+if img is None:
+    with st.container(key="cards"):
+        cols = st.columns(3)
+        for i, name in enumerate(MODELS):
+            spec = inf.MODEL_SPECS[name]
+            f1, acc = metrics.get(name, (None, None))
+            label = theme.card_label(name, f1, acc, spec["params"], spec["init"], name == active)
+            with cols[i]:
+                st.button(label, key=f"card-{spec['slug']}",
+                          type="primary" if name == active else "secondary",
+                          on_click=select_model, args=(name,), width="stretch")
+    st.markdown(theme.footer_html(), unsafe_allow_html=True)
+    st.stop()
+
+# uploader hidden while a result is shown — "PICK ANOTHER LEAF" brings it back
+st.markdown("<style>.st-key-dropzone { display: none; }</style>", unsafe_allow_html=True)
+
+# ---------------------------------------------------------------- result state
+left, right = st.columns([0.42, 0.58], gap="large")
+
+with left:
+    st.markdown(theme.kicker("SPECIMEN · TOMATO LEAF"), unsafe_allow_html=True)
+    if source_kind == "sample":
+        tagline = f"PLANT 04-118 · PLOT 04 · VAL {sample_row_idx + 1:,} / {len(df_val):,}"
+    else:
+        fname = (uploaded.name if uploaded is not None else "image")[:26].upper()
+        tagline = f"UPLOAD · {fname} · NO VAL ROW"
+    st.markdown(theme.specimen_html(image_to_data_uri(img), tagline), unsafe_allow_html=True)
+
+    with st.container(key="actions"):
+        st.button("PICK ANOTHER LEAF", key="pick_btn", on_click=clear_pick)
+
+    spec = inf.MODEL_SPECS[active]
     try:
-        ck = inf.find_checkpoint(spec["file"])
-        st.success(f"Found: {ck.relative_to(REPO_ROOT)}")
+        sha = short_sha(inf.find_checkpoint(spec["file"]))
+        ckpt = ckpt_rel(active)
+    except FileNotFoundError:
+        sha, ckpt = "missing", spec["file"]
+    prov_rows = [
+        ("SOURCE", f"val.csv row {sample_row_idx + 1:,} of {len(df_val):,}" if source_kind == "sample"
+         else f"uploaded file ({uploaded.name if uploaded is not None else 'image'})"),
+        ("CHECKPOINT", ckpt),
+        ("SHA-256", sha),
+    ]
+    st.markdown(theme.prov_html(prov_rows), unsafe_allow_html=True)
+
+with right:
+    with st.container(key="tabs"):
+        tcols = st.columns([0.36, 0.28, 0.36], gap="small")
+        for i, name in enumerate(MODELS):
+            f1 = metrics.get(name, (None, None))[0]
+            label = f"{theme.TAB_SHORT[name]} · {f1:.4f}" if f1 is not None else theme.TAB_SHORT[name]
+            with tcols[i]:
+                st.button(label, key=f"tab-{inf.MODEL_SPECS[name]['slug']}",
+                          type="primary" if name == active else "secondary",
+                          on_click=select_model, args=(name,), width="stretch")
+
+    try:
+        model = get_model(active)
+        probs = inf.predict_probs(img, model, device="cpu")
     except FileNotFoundError as e:
         st.error(str(e))
         st.stop()
-    val_note = ""
-    try:
-        cmp = pd.read_csv(REPO_ROOT / "reports" / "model_comparison_val.csv")
-        row = cmp[cmp["Model"] == model_name].iloc[0]
-        val_note = f"Val Macro-F1 {row['Macro F1']:.4f} · Val Acc {row['Accuracy']:.4f}"
-        st.info(val_note)
-    except Exception:
-        pass
 
-col1, col2 = st.columns([1, 1.2])
+    order = probs.argsort()[::-1][:5]
+    top_raw = inf.CLASSES[int(order[0])]
+    short, sub = theme.SHORT_NAMES.get(top_raw, (inf.pretty(top_raw), inf.pretty(top_raw)))
+    conf = float(probs[order[0]] * 100.0)
 
-with col1:
-    st.subheader("1. Input image")
-    uploaded = st.file_uploader("Upload a tomato leaf photo (JPG/PNG)", type=["jpg", "jpeg", "png"])
-    use_sample = st.checkbox("Or use a random validation image", value=uploaded is None and VAL_CSV.exists())
-    img = None
-    if uploaded is not None:
-        img = Image.open(uploaded)
-    elif use_sample and VAL_CSV.exists():
-        df_val = pd.read_csv(VAL_CSV)
-        row = df_val.sample(1, random_state=None).iloc[0]
-        path = REPO_ROOT / row["filepath"]
-        if path.exists():
-            img = Image.open(path)
-            st.caption(f"Sample: `{row['label'].replace('Tomato___', '')}` (not shown to the model)")
-        else:
-            st.warning(f"Sample image not found: {path}")
-    if img is not None:
-        st.image(img, caption="Input", width="stretch")
+    st.markdown(theme.diagnosis_html(short, sub, conf), unsafe_allow_html=True)
+    st.markdown(theme.bar_html(conf), unsafe_allow_html=True)
+    rows = [(theme.diff_label(inf.CLASSES[int(j)]), float(probs[j] * 100.0)) for j in order]
+    st.markdown(theme.diff_html(rows), unsafe_allow_html=True)
 
-with col2:
-    st.subheader("2. Prediction")
-    if img is None:
-        st.info("Upload an image or tick the sample-image box in the sidebar to start.")
-    else:
-        model = get_model(model_name)
-        probs = inf.predict_probs(img, model, device="cpu")
-        order = probs.argsort()[::-1]
-        top = order[0]
-        st.metric("Predicted class", inf.pretty(inf.CLASSES[top]), f"{probs[top]*100:.1f}% confidence")
-        chart_df = pd.DataFrame(
-            {"probability": [float(probs[i]) for i in order[:5]]},
-            index=[inf.pretty(inf.CLASSES[i]) for i in order[:5]],
-        )
-        st.bar_chart(chart_df)
-        with st.expander("Top-5 detail"):
-            for i in order[:5]:
-                st.write(f"{inf.pretty(inf.CLASSES[i])} — {probs[i]*100:.2f}%")
+    f1 = metrics.get(active, (None, None))[0]
+    strip = [theme.TAB_SHORT[active].upper(), f"{spec['params']:,} PARAMS", spec["init"].upper()]
+    if f1 is not None:
+        strip.append(f"VAL MACRO-F1 {f1:.4f}")
+    st.markdown(theme.strip_html(strip), unsafe_allow_html=True)
 
-st.divider()
-st.caption(
-    "Demo only. Reported validation/test numbers and error analysis are produced by "
-    "notebooks/06_evaluation_and_error_analysis.ipynb (reports/model_comparison_val.csv, model_comparison_test.csv)."
-)
+st.markdown(theme.footer_html(), unsafe_allow_html=True)
