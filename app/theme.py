@@ -150,7 +150,7 @@ footer {{ visibility: hidden; }}
 .tfl-row.top .tfl-pc {{ color: var(--tfl-tomato); font-weight: 700; }}
 .tfl-strip {{ margin-top: 16px; display: flex; gap: 24px; font-family: 'Space Mono', Consolas, monospace;
   font-size: 10.5px; letter-spacing: 0.4px; color: var(--tfl-muted); text-transform: uppercase; }}
-.tfl-foot {{ margin-top: 18px; border-top: 2px dashed var(--tfl-krule); padding: 13px 6px 12px; display: flex;
+.tfl-foot {{ margin-top: 18px; border-top: 2px dashed var(--tfl-krule); padding: 13px 6px 12px; padding-right: 92px; display: flex;
   justify-content: space-between; align-items: center; font-family: 'Space Mono', Consolas, monospace;
   font-size: 10.5px; letter-spacing: 0.4px; color: var(--tfl-ink);
   background: rgba(255,250,249,0.80); }}
@@ -221,7 +221,7 @@ footer {{ visibility: hidden; }}
 .st-key-cards .stButton button > div {{ width: 100%; align-items: flex-start; justify-content: flex-start; }}
 .st-key-cards .stButton button > div > span {{ width: 100%; display: block; text-align: left; }}
 .st-key-cards .stButton button [data-testid="stMarkdownContainer"] {{ width: 100%; display: block; text-align: left; }}
-.st-key-cards .stButton button p {{ text-align: left; color: var(--tfl-muted);
+.st-key-cards .stButton button p {{ display: block; margin: 0; text-align: left; color: var(--tfl-muted);
   font-family: 'Space Mono', Consolas, monospace; font-size: 10.5px; letter-spacing: 0.5px; line-height: 1.4; }}
 .st-key-cards .stButton button p:nth-of-type(1) {{ color: var(--tfl-ink); font-family: Inter, sans-serif;
   font-size: 15px; font-weight: 600; letter-spacing: 0; }}
@@ -282,7 +282,7 @@ footer {{ visibility: hidden; }}
   .tfl-pc {{ width: 52px; font-size: 10px; }}
   .tfl-barnote, .tfl-strip {{ font-size: 8.5px; }}
   .tfl-strip {{ gap: 12px; flex-wrap: wrap; }}
-  .tfl-foot {{ font-size: 9px; letter-spacing: 0.3px; flex-wrap: wrap; padding: 10px 4px; }}
+  .tfl-foot {{ font-size: 9px; letter-spacing: 0.3px; flex-wrap: wrap; padding: 10px 4px; padding-right: 64px; }}
   .tfl-foot > span {{ white-space: nowrap; }}
   .tfl-foot > span:last-child {{ order: 3; flex: 1 1 100%; }}
   .tfl-berry {{ width: 8px; height: 8px; }}
