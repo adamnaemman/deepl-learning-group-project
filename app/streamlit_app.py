@@ -90,6 +90,8 @@ st.session_state.setdefault("model", DEFAULT_MODEL)
 active = st.session_state["model"]
 metrics = val_metrics()
 df_val = val_table()
+# dataset images are gitignored, so the hosted demo has no validation leaves
+val_imgs_ok = bool(df_val is not None and len(df_val) and (REPO_ROOT / df_val["filepath"].iloc[0]).exists())
 
 st.markdown(theme.CSS, unsafe_allow_html=True)
 st.markdown(theme.header_html(), unsafe_allow_html=True)
@@ -110,7 +112,10 @@ with in_col:
         )
 with chk_col:
     st.markdown('<div style="height:14px"></div>', unsafe_allow_html=True)
-    sample_on = st.checkbox("Random validation leaf", key="sample_chk")
+    sample_on = st.checkbox("Random validation leaf", key="sample_chk", disabled=not val_imgs_ok,
+                            help=None if val_imgs_ok else "Hosted demo: validation images are not bundled — upload a leaf photo.")
+    if not val_imgs_ok:
+        st.caption("Hosted demo: upload a leaf photo (validation images not bundled).")
 
 img = None          # PIL image to classify
 source_kind = None  # "sample" | "upload"
