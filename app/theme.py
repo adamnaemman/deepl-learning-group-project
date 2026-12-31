@@ -288,6 +288,7 @@ footer {{ visibility: hidden; }}
   .tfl-foot > span:last-child {{ order: 3; flex: 1 1 100%; }}
   .tfl-foot-cloud {{ padding-right: 0; }}
   .tfl-foot-cloud > span:last-child {{ order: 0; flex: 0 1 auto; }}
+  .tfl-foot-cloud > span:first-child {{ white-space: normal; }}
   .tfl-berry {{ width: 8px; height: 8px; }}
   .st-key-dropzone [data-testid="stFileUploaderDropzone"] {{ min-height: 118px; gap: 14px; }}
   .st-key-dropzone [data-testid="stFileUploaderDropzone"] button p {{ font-size: 13.5px; }}
