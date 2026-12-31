@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-31T11:12:44",
+  "date": "2026-12-31T11:49:28",
   "seed": 42,
   "batch_size": 64,
   "device": "cuda",
-  "torch": "2.11.0+cu128",
+  "torch": "2.7.0+cu128",
   "split_rows": {
     "val": 2724,
     "test": 2724
@@ -11,7 +11,7 @@
   "checkpoints": {
     "Baseline Compact CNN": {
       "file": "models\\baseline_compact_cnn_best.pt",
-      "sha256": "b5cb3ddaa7d9d8c521c391c638a6dedfa88a21cd807c826b2b1730a2b1a7ed50"
+      "sha256": "412a56c51bc8b2d0bd3d1564f5f6e2d269152fd259b91f7e457b176b007baa6a"
     },
     "ResNet-18": {
       "file": "models\\best_resnet18.pth",
