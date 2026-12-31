@@ -3,6 +3,10 @@ pandas>=2.0
 matplotlib>=3.8
 scikit-learn>=1.4
 pillow>=10.0
-torch>=2.0
-torchvision>=0.15
 seaborn>=0.12
+streamlit>=1.30,<2
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.0; sys_platform != "linux"
+torchvision>=0.15; sys_platform != "linux"
+torch==2.7.0+cpu; sys_platform == "linux"
+torchvision==0.22.0+cpu; sys_platform == "linux"
