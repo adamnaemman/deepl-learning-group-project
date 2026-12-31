@@ -2,28 +2,29 @@
 """Theme + HTML builders for the optional Streamlit demo (Tomato field log).
 
 Pure Python: no `streamlit` import here, so the builders can be unit-tested.
-Copy is English (design doc §10.1); palette matches the FigCraft v2 mock
-(streamlit-ui-redesign-v2-field.figcraft).
+Copy is English (design doc §10.1); palette matches the FigCraft v3 "mountain"
+mock (red / soft pink / white, streamlit-ui-redesign-v3-mountain.figcraft).
 """
 from __future__ import annotations
 
 import datetime
 import html as _html
+from urllib.parse import quote
 
 PALETTE = {
-    "paper": "#F5EDDA",
-    "paper2": "#EADFC4",
-    "kraft": "#E7D9B9",
-    "card": "#FBF6E8",
-    "ink": "#20301F",
-    "muted": "#6B6350",
-    "rule": "#D3C3A0",
-    "krule": "#C4B085",
-    "tomato": "#C63C22",
-    "tomato_soft": "#F2D6C7",
-    "leaf": "#2C5A36",
-    "sun": "#E3A22E",
-    "soil": "#7A5233",
+    "paper": "#FFFAF9",
+    "paper2": "#FBE4E6",
+    "kraft": "#FFF3F3",
+    "card": "#FFFFFF",
+    "ink": "#3A1F24",
+    "muted": "#8C6B70",
+    "rule": "#EFD6D9",
+    "krule": "#E6BCC2",
+    "tomato": "#C7243A",
+    "tomato_soft": "#F9E0E3",
+    "leaf": "#E39AA4",
+    "sun": "#F4BCC3",
+    "soil": "#9B6E73",
 }
 
 # Display names per raw dataset class (short title + italic sub-line).
@@ -46,6 +47,15 @@ TAB_SHORT = {
     "Hybrid CNN-Transformer": "Hybrid CNN–Transformer",
 }
 
+MOUNTAIN_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>"
+    "<path d='M0 62 L8 52 L16 60 L26 44 L34 55 L44 38 L54 52 L62 46 L72 58 L82 40 L92 54 L100 48 L100 100 L0 100 Z' fill='#F6D3D8'/>"
+    "<path d='M0 76 L10 64 L20 72 L30 58 L42 70 L52 60 L64 73 L74 62 L86 74 L94 66 L100 72 L100 100 L0 100 Z' fill='#EFB7BF'/>"
+    "<path d='M0 88 L12 78 L24 86 L36 74 L48 84 L60 78 L72 88 L84 80 L100 88 L100 100 L0 100 Z' fill='#E59AA5'/>"
+    "</svg>"
+)
+MOUNTAIN_URI = "data:image/svg+xml," + quote(MOUNTAIN_SVG)
+
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap');
@@ -58,7 +68,19 @@ CSS = f"""
 }}
 
 /* ---- Streamlit chrome ---- */
-.stApp {{ background: var(--tfl-paper); color: var(--tfl-ink); }}
+.stApp {{
+  color: var(--tfl-ink);
+  background-color: var(--tfl-paper);
+  background-image:
+    url("{MOUNTAIN_URI}"),
+    radial-gradient(circle, #F4BCC3 0 99%, transparent 100%),
+    radial-gradient(circle, rgba(249,216,221,0.55) 0 99%, transparent 100%),
+    radial-gradient(circle, rgba(251,226,229,0.70) 0 99%, transparent 100%),
+    radial-gradient(circle, rgba(243,186,193,0.30) 0 99%, transparent 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 236px, 110px 110px, 280px 280px, 200px 200px, 160px 160px;
+  background-position: bottom center, right 64px bottom 84px, left -110px top -120px, right -100px top -90px, left -80px bottom 60px;
+}}
 .block-container {{ padding-top: 1.1rem; padding-bottom: 1.2rem; max-width: 1440px; }}
 header[data-testid="stHeader"] {{ background: transparent; }}
 #MainMenu {{ visibility: hidden; }}
@@ -73,7 +95,6 @@ footer {{ visibility: hidden; }}
 .tfl-head {{ display: flex; align-items: center; justify-content: space-between;
   height: 84px; border-bottom: 1px solid var(--tfl-rule); margin-bottom: 6px; }}
 .tfl-brand {{ display: flex; align-items: center; gap: 12px; }}
-.tfl-sun {{ width: 22px; height: 22px; border-radius: 50%; background: var(--tfl-sun); display: inline-block; }}
 .tfl-name {{ font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; line-height: 1; color: var(--tfl-ink); }}
 .tfl-kick {{ font-family: 'Space Mono', Consolas, monospace; font-size: 11px; letter-spacing: 1.8px;
   text-transform: uppercase; color: var(--tfl-muted); }}
@@ -120,9 +141,10 @@ footer {{ visibility: hidden; }}
 .tfl-row.top .tfl-pc {{ color: var(--tfl-tomato); font-weight: 700; }}
 .tfl-strip {{ margin-top: 16px; display: flex; gap: 24px; font-family: 'Space Mono', Consolas, monospace;
   font-size: 10.5px; letter-spacing: 0.4px; color: var(--tfl-muted); text-transform: uppercase; }}
-.tfl-foot {{ margin-top: 18px; border-top: 2px dashed var(--tfl-krule); padding-top: 12px; display: flex;
+.tfl-foot {{ margin-top: 18px; border-top: 2px dashed var(--tfl-krule); padding: 12px 6px 8px; display: flex;
   justify-content: space-between; align-items: center; font-family: 'Space Mono', Consolas, monospace;
-  font-size: 10.5px; letter-spacing: 0.4px; color: var(--tfl-muted); }}
+  font-size: 10.5px; letter-spacing: 0.4px; color: var(--tfl-ink);
+  background: rgba(255,250,249,0.80); }}
 .tfl-berries {{ display: flex; gap: 6px; align-items: center; }}
 .tfl-berry {{ width: 8px; height: 8px; border-radius: 50%; background: var(--tfl-tomato); display: inline-block; }}
 
@@ -166,7 +188,7 @@ footer {{ visibility: hidden; }}
   box-shadow: none; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
 }}
 .st-key-cards .stButton button:hover {{ border-color: var(--tfl-soil); }}
-.st-key-cards .stButton button[kind="primary"] {{ border: 2px solid var(--tfl-tomato); background: var(--tfl-kraft); }}
+.st-key-cards .stButton button[kind="primary"] {{ border: 2px solid var(--tfl-tomato); background: #FFFFFF; }}
 .st-key-cards .stButton button p {{ text-align: left; color: var(--tfl-soil);
   font-family: 'Space Mono', Consolas, monospace; font-size: 10px; letter-spacing: 0.5px; line-height: 1.5; }}
 .st-key-cards .stButton button p:nth-of-type(1) {{ color: var(--tfl-ink); font-family: Inter, sans-serif;
@@ -187,6 +209,35 @@ footer {{ visibility: hidden; }}
   .tfl-hero-h1 {{ font-size: 54px; }}
   .tfl-name {{ font-size: 24px; }}
 }}
+
+@media (max-width: 700px) {{
+  .block-container {{ padding-left: 16px; padding-right: 16px; padding-top: 0.6rem; }}
+  .stApp {{ background-size: 100% 170px, 100px 100px, 200px 200px, 150px 150px, 120px 120px;
+            background-position: bottom center, right 40px bottom 60px, left -80px top -90px, right -70px top -70px, left -60px bottom 50px; }}
+  .tfl-head {{ height: 62px; }}
+  .tfl-name {{ font-size: 23px; }}
+  .tfl-kick {{ font-size: 9.5px; letter-spacing: 1.5px; }}
+  .tfl-meta {{ gap: 10px; }}
+  .tfl-meta span:nth-child(n+2) {{ display: none; }}
+  .tfl-hero {{ padding-top: 26px; padding-bottom: 14px; }}
+  .tfl-hero-h1 {{ font-size: 44px; }}
+  .tfl-hero-p {{ font-size: 13px; margin-top: 12px; }}
+  .tfl-h1 {{ font-size: 46px; }}
+  .tfl-sub {{ font-size: 18px; }}
+  .tfl-num {{ font-size: 40px; }}
+  .tfl-lbl {{ font-size: 8px; padding-bottom: 4px; }}
+  .tfl-cap, .tfl-tagline {{ font-size: 8.5px; }}
+  .tfl-row {{ height: 34px; gap: 10px; }}
+  .tfl-rk {{ width: 18px; font-size: 9px; }}
+  .tfl-nm {{ width: 150px; font-size: 12px; }}
+  .tfl-pc {{ width: 52px; font-size: 10px; }}
+  .tfl-barnote, .tfl-strip {{ font-size: 8.5px; }}
+  .tfl-strip {{ gap: 12px; flex-wrap: wrap; }}
+  .tfl-foot {{ font-size: 9px; }}
+  .st-key-cards .stButton button {{ min-height: 110px; padding: 12px 14px; }}
+  .st-key-cards .stButton button p:nth-of-type(2) {{ font-size: 30px; }}
+  .st-key-tabs .stButton button p {{ font-size: 11.5px; }}
+}}
 </style>
 """
 
@@ -203,7 +254,7 @@ def header_html(plot_chip: str = "PLOT 04", val_n: int = 2724, date_label: str |
     date_label = date_label or today_label()
     return (
         '<div class="tfl-head">'
-        '<div class="tfl-brand"><span class="tfl-sun"></span>'
+        '<div class="tfl-brand">'
         '<span class="tfl-name">Tomato field log</span>'
         '<span class="tfl-kick">GROUP A4 · BICS 4343</span></div>'
         '<div class="tfl-meta">'
