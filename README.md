@@ -71,6 +71,17 @@ Test-set results: [to be filled after the one-time test run — `reports/model_c
 - Notebook 04/05 must be run with cwd = `notebooks/`.
 - Notebook 04's final cell is labelled "Testing" but evaluates the validation split.
 
+## Optional demo app (Streamlit)
+
+An optional inference-only demo lives in `app/` (it does not change any reported number):
+
+```bash
+pip install -r requirements.txt -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+Upload a tomato leaf image (or use a random validation image), pick one of the three models, and see the predicted class with confidence. Checkpoints are read from `models/` (same lookup as notebook 06).
+
 ## Repository structure
 ```
 deepl-learning-group-project/
@@ -78,6 +89,7 @@ deepl-learning-group-project/
 │   ├── splits/          # train.csv, val.csv, test.csv, split_manifest.json (locked, seed 42)
 │   └── PlantVillage/    # raw images (ignored by git; not committed)
 ├── models/              # local checkpoints (ignored by git; not committed)
+├── app/                 # optional Streamlit demo (inference only)
 ├── notebooks/           # 01_data_audit_and_split … 06_evaluation_and_error_analysis,
 │                        # dataset_load.py (shared Dataset/DataLoader),
 │                        # models.py (architectures used by notebook 06)
