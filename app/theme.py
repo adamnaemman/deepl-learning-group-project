@@ -154,6 +154,7 @@ footer {{ visibility: hidden; }}
   justify-content: space-between; align-items: center; font-family: 'Space Mono', Consolas, monospace;
   font-size: 10.5px; letter-spacing: 0.4px; color: var(--tfl-ink);
   background: rgba(255,250,249,0.80); }}
+.tfl-foot-cloud {{ justify-content: flex-start; gap: 22px; padding-right: 0; }}
 .tfl-berries {{ display: flex; gap: 6px; align-items: center; }}
 .tfl-berry {{ width: 9px; height: 9px; border-radius: 50%; background: var(--tfl-tomato); display: inline-block; }}
 
@@ -285,6 +286,8 @@ footer {{ visibility: hidden; }}
   .tfl-foot {{ font-size: 9px; letter-spacing: 0.3px; flex-wrap: wrap; padding: 10px 4px; padding-right: 64px; }}
   .tfl-foot > span {{ white-space: nowrap; }}
   .tfl-foot > span:last-child {{ order: 3; flex: 1 1 100%; }}
+  .tfl-foot-cloud {{ padding-right: 0; }}
+  .tfl-foot-cloud > span:last-child {{ order: 0; flex: 0 1 auto; }}
   .tfl-berry {{ width: 8px; height: 8px; }}
   .st-key-dropzone [data-testid="stFileUploaderDropzone"] {{ min-height: 118px; gap: 14px; }}
   .st-key-dropzone [data-testid="stFileUploaderDropzone"] button p {{ font-size: 13.5px; }}
@@ -394,7 +397,14 @@ def strip_html(items: list[str]) -> str:
 
 
 def footer_html(left: str = "Field demo — inference on saved checkpoints",
-                right: str = "Numbers from reports/model_comparison_val.csv") -> str:
+                right: str = "Numbers from reports/model_comparison_val.csv",
+                cloud: bool = False) -> str:
+    if cloud:
+        return (
+            f'<div class="tfl-foot tfl-foot-cloud"><span>{_html.escape(left)} · {_html.escape(right)}</span>'
+            '<span class="tfl-berries"><i class="tfl-berry"></i><i class="tfl-berry"></i>'
+            '<i class="tfl-berry"></i></span></div>'
+        )
     return (
         f'<div class="tfl-foot"><span>{_html.escape(left)}</span>'
         '<span class="tfl-berries"><i class="tfl-berry"></i><i class="tfl-berry"></i>'

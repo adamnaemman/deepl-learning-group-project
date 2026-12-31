@@ -10,6 +10,7 @@ all model predictions come from app/inference.py and the checkpoints in models/.
 import base64
 import hashlib
 import io
+import os
 import random
 import sys
 from pathlib import Path
@@ -27,6 +28,9 @@ VAL_CSV = REPO_ROOT / "data" / "splits" / "val.csv"
 CMP_CSV = REPO_ROOT / "reports" / "model_comparison_val.csv"
 MODELS = list(inf.MODEL_SPECS)
 DEFAULT_MODEL = "Hybrid CNN-Transformer"
+# True on Streamlit Community Cloud (its badge overlays the bottom-right corner),
+# False on a local Windows run.
+IS_CLOUD = os.environ.get("USER") == "appuser" or Path("/home/appuser").exists()
 
 st.set_page_config(page_title="Tomato field log — Group A4", layout="wide")
 
@@ -145,7 +149,7 @@ if img is None:
                 st.button(label, key=f"card-{spec['slug']}",
                           type="primary" if name == active else "secondary",
                           on_click=select_model, args=(name,), width="stretch")
-    st.markdown(theme.footer_html(), unsafe_allow_html=True)
+    st.markdown(theme.footer_html(cloud=IS_CLOUD), unsafe_allow_html=True)
     st.stop()
 
 # uploader hidden while a result is shown — "PICK ANOTHER LEAF" brings it back
@@ -214,4 +218,4 @@ with right:
         strip.append(f"VAL MACRO-F1 {f1:.4f}")
     st.markdown(theme.strip_html(strip), unsafe_allow_html=True)
 
-st.markdown(theme.footer_html(), unsafe_allow_html=True)
+st.markdown(theme.footer_html(cloud=IS_CLOUD), unsafe_allow_html=True)
