@@ -28,7 +28,7 @@ Official repository for **Group A4** in **BICS 4343 Neural Network and Deep Lear
 
 1. `pip install -r requirements.txt`
 2. Letak dataset di `data/PlantVillage/<class>/<image>` (18,160 imej, 10 kelas) — tidak di-commit.
-3. Letak checkpoint models di `models/`: `baseline_compact_cnn_best.pt`, `best_resnet18.pth`, `best_hybrid.pth`.
+3. Checkpoint models sudah di-commit dalam `models/`: `baseline_compact_cnn_best.pt`, `best_resnet18.pth`, `best_hybrid.pth` — letak semula hanya jika kau retrain.
 4. Jalankan notebook ikut urutan, buka folder `notebooks/` dalam Jupyter:
    `01_data_audit_and_split` → `02_train_augmentation` → `03_baseline_cnn` → `04_single_arch_resnet` → `05_hybrid_model` → `06_evaluation_and_error_analysis`.
    (04 dan 05 mengimport `dataset_load` dari cwd, jadi cwd mesti `notebooks/`.)
@@ -90,6 +90,7 @@ The same demo app is deployed at:
 
 - **Checkpoints:** the 3 checkpoints are committed in `models/` (`baseline_compact_cnn_best.pt`, `best_resnet18.pth`, `best_hybrid.pth`) so the hosted app loads the exact same frozen weights that produced the reported numbers. It is inference-only and **does not change any reported number**.
 - **Requirements on Linux:** the root `requirements.txt` pins the CPU wheels for the cloud host via environment markers — `torch==2.7.0+cpu; sys_platform == "linux"` and `torchvision==0.22.0+cpu; sys_platform == "linux"` (with `--extra-index-url https://download.pytorch.org/whl/cpu`), while non-Linux keeps `torch>=2.0` / `torchvision>=0.15`. The app entry point is `app/streamlit_app.py` (Python 3.11).
+- **Fresh Windows installs (GPU training):** install a CUDA torch build first, e.g. `pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128`, because the root `requirements.txt` carries `--extra-index-url https://download.pytorch.org/whl/cpu` and can resolve `torch==2.7.0+cpu` on Windows too. Existing GPU environments are unaffected.
 - **Cold start:** Streamlit Community Cloud sleeps the app after ~12 hours idle; the first load can take 30–60 s. Open the URL 2–3 minutes before a demo or recording so the app is already awake.
 - **Upload a leaf photo:** on the hosted app the "Random validation leaf" checkbox is disabled, because the PlantVillage validation images are not bundled in the repo (dataset is git-ignored). Upload a leaf photo instead and pick the model tab (Baseline CNN / ResNet-18 / Hybrid CNN–Transformer).
 - **Local fallback:** `pip install -r requirements.txt -r app/requirements.txt` then `streamlit run app/streamlit_app.py`; with the dataset present locally, "Random validation leaf" works.
