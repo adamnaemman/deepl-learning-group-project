@@ -82,6 +82,18 @@ streamlit run app/streamlit_app.py
 
 The UI is a "tomato field log" theme (Instrument Serif + Inter + Space Mono) now on a v3 palette — white paper `#FFFAF9`, soft pink, red accent `#C7243A` — with abstract pink blobs, a sun disc and a three-layer mountain-ridge background (CSS-only, in `app/theme.py`). It is responsive down to phone width (≤700px), and `.streamlit/config.toml` holds the matching theme tokens. Pick one of the three models from the clickable model cards (empty state) or the tab row (result state), upload a leaf photo or tick "Random validation leaf", and read the predicted condition with confidence, a top-5 differential and the checkpoint provenance (path + SHA-256). Checkpoints are read from `models/` (same lookup as notebook 06).
 
+## Live demo (Streamlit Community Cloud)
+
+The same demo app is deployed at:
+
+**https://bics4343-groupa4-tomato-demo.streamlit.app/**
+
+- **Checkpoints:** the 3 checkpoints are committed in `models/` (`baseline_compact_cnn_best.pt`, `best_resnet18.pth`, `best_hybrid.pth`) so the hosted app loads the exact same frozen weights that produced the reported numbers. It is inference-only and **does not change any reported number**.
+- **Requirements on Linux:** the root `requirements.txt` pins the CPU wheels for the cloud host via environment markers — `torch==2.7.0+cpu; sys_platform == "linux"` and `torchvision==0.22.0+cpu; sys_platform == "linux"` (with `--extra-index-url https://download.pytorch.org/whl/cpu`), while non-Linux keeps `torch>=2.0` / `torchvision>=0.15`. The app entry point is `app/streamlit_app.py` (Python 3.11).
+- **Cold start:** Streamlit Community Cloud sleeps the app after ~12 hours idle; the first load can take 30–60 s. Open the URL 2–3 minutes before a demo or recording so the app is already awake.
+- **Upload a leaf photo:** on the hosted app the "Random validation leaf" checkbox is disabled, because the PlantVillage validation images are not bundled in the repo (dataset is git-ignored). Upload a leaf photo instead and pick the model tab (Baseline CNN / ResNet-18 / Hybrid CNN–Transformer).
+- **Local fallback:** `pip install -r requirements.txt -r app/requirements.txt` then `streamlit run app/streamlit_app.py`; with the dataset present locally, "Random validation leaf" works.
+
 ## Repository structure
 ```
 deepl-learning-group-project/
